@@ -91,6 +91,6 @@ $("clearMemoryBtn").onclick=()=>{if(!confirm("Delete all JARVIS demo notes store
 $("stopBtn").onclick=()=>{locked=true;document.querySelectorAll("main button,main input,main textarea").forEach(el=>{if(el.id!=="resetBtn")el.disabled=true});$("resetBtn").disabled=false;$("lockDot").className="dot";$("lockStatus").textContent="Demo locked locally · no server was contacted";$("systemPill").textContent="DEMO · LOCKED";$("systemStatus").textContent="Local demo controls are locked. This is not a remote server shutdown."};
 $("resetBtn").onclick=()=>{locked=false;document.querySelectorAll("main button,main input,main textarea").forEach(el=>el.disabled=false);$("lockDot").className="dot green";$("lockStatus").textContent="Demo unlocked · no backend connected";$("systemPill").textContent="DEMO · OFFLINE";$("systemStatus").textContent="Frontend demo loaded. No account, API key, external AI, or server connection is configured."};
 renderMemory();
-</script>
+<script src="ai.js"></script>
 </body>
 </html>
