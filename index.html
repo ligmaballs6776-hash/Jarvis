@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>J.A.R.V.I.S. | Personal Control Centre</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111b30;--panel2:#17243d;--blue:#58baff;--cyan:#8ce8ff;--purple:#9b8cff;--text:#eef6ff;--muted:#9aacc8;--red:#ff626f;--green:#66e0b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0%,#182a4c 0,#080d1b 46rem);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.22em;color:var(--cyan);font-size:1.25rem}.sub{font-size:.72rem;color:var(--muted);letter-spacing:.12em;margin-top:5px}.pill{border:1px solid #375477;border-radius:99px;padding:7px 10px;color:var(--muted);font-size:.75rem}
+.hero{text-align:center;padding:30px 0 24px}.orb{width:142px;height:142px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;border:2px solid #5dbbff;box-shadow:0 0 24px #2b8dd977,inset 0 0 25px #2b8dd944;background:radial-gradient(circle,#1d4970 0,#10203a 58%,#0b1426 70%);position:relative}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #8ce8ff88;border-radius:50%;inset:10px}.orb:after{inset:-9px;border-style:dashed;opacity:.65}.orb span{font-size:2.6rem;color:var(--cyan);text-shadow:0 0 18px #58baff}.hero h1{font-size:1.15rem;letter-spacing:.18em;margin:0}.hero p{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#14223a,#0e1729);border:1px solid #263b5c;border-radius:16px;padding:16px;min-width:0}.card h2{font-size:.95rem;margin:0 0 8px}.card p{font-size:.8rem;color:var(--muted);line-height:1.45;margin:0 0 12px}.wide{grid-column:1/-1}
+button,.button{appearance:none;border:1px solid #426a92;background:#183556;color:var(--text);border-radius:11px;padding:11px 13px;font-size:.86rem;font-weight:650;cursor:pointer;width:100%;min-height:42px}button:active{transform:scale(.99)}button.secondary{background:#172238;border-color:#344968}button.danger{background:#401b27;border-color:#9b3c50;color:#ffdce0}button:disabled{opacity:.45;cursor:not-allowed}
+.status{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-top:9px}.dot{width:8px;height:8px;border-radius:50%;background:#71829b}.dot.green{background:var(--green);box-shadow:0 0 9px #66e0b0}
+input,textarea{width:100%;background:#091323;border:1px solid #344968;color:var(--text);border-radius:10px;padding:12px;font:inherit;font-size:.9rem;margin:0 0 9px}textarea{min-height:74px;resize:vertical}
+.chatlog{background:#091323;border:1px solid #263b5c;border-radius:12px;padding:10px;min-height:75px;max-height:210px;overflow:auto;font-size:.84rem;line-height:1.5;margin-bottom:10px}.msg{margin:5px 0;overflow-wrap:anywhere}.msg b{color:var(--cyan)}
+.small{font-size:.72rem!important;color:var(--muted)!important;line-height:1.45}.memory-list{padding-left:18px;color:var(--muted);font-size:.82rem}.memory-list li{margin:6px 0;overflow-wrap:anywhere}.alert{border-color:#7d3547;background:linear-gradient(145deg,#301a2a,#171526)}.alert h2{color:#ff9aa4}.footer{text-align:center;color:#71829b;font-size:.7rem;padding:22px 8px 0;line-height:1.5}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{padding-top:25px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL CONTROL CENTRE · V1.0</div></div>
+    <div class="pill" id="systemPill">DEMO · OFFLINE</div>
+  </header>
+  <section class="hero">
+    <div class="orb"><span>✧</span></div>
+    <h1>GOOD DAY</h1>
+    <p>Your assistant interface is ready. AI cloud connection is not configured.</p>
+  </section>
+
+  <section class="grid">
+    <article class="card wide">
+      <h2>◈ Assistant console</h2>
+      <div class="chatlog" id="chatlog" aria-live="polite"><div class="msg"><b>JARVIS:</b> Interface online. I am currently running in demo mode, not connected to an AI service.</div></div>
+      <textarea id="message" placeholder="Type a message or ask for a simple demo response…" aria-label="Message"></textarea>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <button id="sendBtn">Send</button><button class="secondary" id="voiceBtn">🎙 Voice input</button>
+      </div>
+      <p class="small" style="margin-top:10px">Voice recognition depends on iOS Safari support and microphone permission. The demo does not send your speech or messages to a server.</p>
+    </article>
+
+    <article class="card">
+      <h2>◉ Voice output</h2>
+      <p>Read the assistant's demo response aloud using your device's speech feature.</p>
+      <button class="secondary" id="speakBtn">Speak last response</button>
+      <div class="status"><span class="dot" id="voiceDot"></span><span id="voiceStatus">Ready when tapped</span></div>
+    </article>
+
+    <article class="card">
+      <h2>⬡ Controlled memory</h2>
+      <p>Nothing is saved unless you explicitly approve it. Saved demo notes stay in this browser on this device.</p>
+      <input id="memoryInput" maxlength="160" placeholder="A harmless preference to remember">
+      <button id="saveMemoryBtn">Review & approve saving</button>
+      <ul class="memory-list" id="memoryList"></ul>
+      <button class="secondary" id="clearMemoryBtn">Clear all local notes</button>
+    </article>
+
+    <article class="card wide alert">
+      <h2>⛨ Emergency control · Demo only</h2>
+      <p>This locks this page's demo controls. It does <strong>not</strong> stop a cloud server, revoke API keys, or disconnect any external service. No cloud service is connected.</p>
+      <button class="danger" id="stopBtn">LOCK THIS DEMO</button>
+      <div class="status"><span class="dot" id="lockDot"></span><span id="lockStatus">Demo unlocked · no backend connected</span></div>
+      <button class="secondary" id="resetBtn" style="margin-top:9px">Unlock demo</button>
+    </article>
+
+    <article class="card wide">
+      <h2>System status</h2>
+      <p id="systemStatus">Frontend demo loaded. No account, API key, external AI, or server connection is configured.</p>
+      <div class="status"><span class="dot green"></span>Website interface loaded</div>
+      <div class="status"><span class="dot"></span>Cloud AI: not connected</div>
+      <div class="status"><span class="dot"></span>Independent server kill switch: not installed</div>
+    </article>
+  </section>
+  <div class="footer">J.A.R.V.I.S. PERSONAL PROJECT · SAFE DEMO BUILD<br>Do not enter passwords, private information, or API keys into this demo.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let locked=false,lastResponse="Interface online. Cloud AI is not connected yet.";
+function addMsg(who,text){const d=document.createElement("div");d.className="msg";const b=document.createElement("b");b.textContent=who+": ";d.append(b,document.createTextNode(text));$("chatlog").append(d);$("chatlog").scrollTop=$("chatlog").scrollHeight}
+function reply(text){lastResponse=text;addMsg("JARVIS",text)}
+function guard(){if(locked){addMsg("SYSTEM","Demo is locked. Unlock it to continue.");return false}return true}
+$("sendBtn").onclick=()=>{if(!guard())return;const v=$("message").value.trim();if(!v)return;addMsg("YOU",v);$("message").value="";reply("I received your message in this local demo. A live AI connection has not been configured, so I cannot answer it intelligently yet.")};
+$("voiceBtn").onclick=()=>{if(!guard())return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="Speech recognition is not available in this browser. Please type instead.";return}try{const r=new SR();r.lang="en-SG";r.onstart=()=>$("voiceStatus").textContent="Listening…";r.onerror=()=>$("voiceStatus").textContent="Microphone or speech recognition unavailable.";r.onend=()=>$("voiceStatus").textContent="Ready when tapped";r.onresult=e=>{$("message").value=e.results[0][0].transcript};r.start()}catch(e){$("voiceStatus").textContent="Could not start voice input."}};
+$("speakBtn").onclick=()=>{if(!guard())return;if(!("speechSynthesis"in window)){$("voiceStatus").textContent="Speech output unavailable.";return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastResponse);u.lang="en-SG";window.speechSynthesis.speak(u);$("voiceStatus").textContent="Speaking demo response…";u.onend=()=>$("voiceStatus").textContent="Ready when tapped"};
+function renderMemory(){const ul=$("memoryList");ul.replaceChildren();let items=[];try{items=JSON.parse(localStorage.getItem("jarvis_demo_notes")||"[]")}catch(e){}items.forEach((x,i)=>{const li=document.createElement("li");li.textContent=x;ul.append(li)})}
+$("saveMemoryBtn").onclick=()=>{if(!guard())return;const v=$("memoryInput").value.trim();if(!v)return;if(!confirm("Approve saving this note on this device in this browser?"))return;let items=[];try{items=JSON.parse(localStorage.getItem("jarvis_demo_notes")||"[]")}catch(e){}items.push(v);localStorage.setItem("jarvis_demo_notes",JSON.stringify(items));$("memoryInput").value="";renderMemory()};
+$("clearMemoryBtn").onclick=()=>{if(!confirm("Delete all JARVIS demo notes stored in this browser?"))return;localStorage.removeItem("jarvis_demo_notes");renderMemory()};
+$("stopBtn").onclick=()=>{locked=true;document.querySelectorAll("main button,main input,main textarea").forEach(el=>{if(el.id!=="resetBtn")el.disabled=true});$("resetBtn").disabled=false;$("lockDot").className="dot";$("lockStatus").textContent="Demo locked locally · no server was contacted";$("systemPill").textContent="DEMO · LOCKED";$("systemStatus").textContent="Local demo controls are locked. This is not a remote server shutdown."};
+$("resetBtn").onclick=()=>{locked=false;document.querySelectorAll("main button,main input,main textarea").forEach(el=>el.disabled=false);$("lockDot").className="dot green";$("lockStatus").textContent="Demo unlocked · no backend connected";$("systemPill").textContent="DEMO · OFFLINE";$("systemStatus").textContent="Frontend demo loaded. No account, API key, external AI, or server connection is configured."};
+renderMemory();
+</script>
+</body>
+</html>
