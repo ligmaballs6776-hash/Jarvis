@@ -82,7 +82,22 @@ let locked=false,lastResponse="Interface online. Cloud AI is not connected yet."
 function addMsg(who,text){const d=document.createElement("div");d.className="msg";const b=document.createElement("b");b.textContent=who+": ";d.append(b,document.createTextNode(text));$("chatlog").append(d);$("chatlog").scrollTop=$("chatlog").scrollHeight}
 function reply(text){lastResponse=text;addMsg("JARVIS",text)}
 function guard(){if(locked){addMsg("SYSTEM","Demo is locked. Unlock it to continue.");return false}return true}
-$("sendBtn").onclick=()=>{if(!guard())return;const v=$("message").value.trim();if(!v)return;addMsg("YOU",v);$("message").value="";reply("I received your message in this local demo. A live AI connection has not been configured, so I cannot answer it intelligently yet.")};
+$("sendBtn").onclick=async()=>{
+  if(!guard())return;
+
+  const v=$("message").value.trim();
+  if(!v)return;
+
+  addMsg("YOU",v);
+  $("message").value="";
+
+  try {
+    const answer=await askJarvis(v);
+    reply(answer);
+  } catch(error) {
+    reply(error.message || "JARVIS connection unavailable.");
+  }
+};
 $("voiceBtn").onclick=()=>{if(!guard())return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="Speech recognition is not available in this browser. Please type instead.";return}try{const r=new SR();r.lang="en-SG";r.onstart=()=>$("voiceStatus").textContent="Listening…";r.onerror=()=>$("voiceStatus").textContent="Microphone or speech recognition unavailable.";r.onend=()=>$("voiceStatus").textContent="Ready when tapped";r.onresult=e=>{$("message").value=e.results[0][0].transcript};r.start()}catch(e){$("voiceStatus").textContent="Could not start voice input."}};
 $("speakBtn").onclick=()=>{if(!guard())return;if(!("speechSynthesis"in window)){$("voiceStatus").textContent="Speech output unavailable.";return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastResponse);u.lang="en-SG";window.speechSynthesis.speak(u);$("voiceStatus").textContent="Speaking demo response…";u.onend=()=>$("voiceStatus").textContent="Ready when tapped"};
 function renderMemory(){const ul=$("memoryList");ul.replaceChildren();let items=[];try{items=JSON.parse(localStorage.getItem("jarvis_demo_notes")||"[]")}catch(e){}items.forEach((x,i)=>{const li=document.createElement("li");li.textContent=x;ul.append(li)})}
