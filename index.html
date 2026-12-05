@@ -80,7 +80,20 @@ input,textarea{width:100%;background:#091323;border:1px solid #344968;color:var(
 const $=id=>document.getElementById(id);
 let locked=false,lastResponse="Interface online. Cloud AI is not connected yet.";
 function addMsg(who,text){const d=document.createElement("div");d.className="msg";const b=document.createElement("b");b.textContent=who+": ";d.append(b,document.createTextNode(text));$("chatlog").append(d);$("chatlog").scrollTop=$("chatlog").scrollHeight}
-function reply(text){lastResponse=text;addMsg("JARVIS",text)}
+function reply(text) {
+  addMsg("JARVIS", text);
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-SG";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
+  }
+}
 function guard(){if(locked){addMsg("SYSTEM","Demo is locked. Unlock it to continue.");return false}return true}
 $("sendBtn").onclick=async()=>{
   if(!guard())return;
