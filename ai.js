@@ -1,6 +1,6 @@
 
 const JARVIS_CONFIG = {
-  backendUrl: "", // Add your backend URL when one is available
+backendUrl: "https://jarvis-backend.ligmaballs6776.workers.dev",
 };
 
 async function askJarvis(message) {
