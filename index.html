@@ -98,8 +98,56 @@ $("sendBtn").onclick=async()=>{
     reply(error.message || "JARVIS connection unavailable.");
   }
 };
-$("voiceBtn").onclick=()=>{if(!guard())return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="Speech recognition is not available in this browser. Please type instead.";return}try{const r=new SR();r.lang="en-SG";r.onstart=()=>$("voiceStatus").textContent="Listening…";r.onerror=()=>$("voiceStatus").textContent="Microphone or speech recognition unavailable.";r.onend=()=>$("voiceStatus").textContent="Ready when tapped";r.onresult=e=>{$("message").value=e.results[0][0].transcript};r.start()}catch(e){$("voiceStatus").textContent="Could not start voice input."}};
-$("speakBtn").onclick=()=>{if(!guard())return;if(!("speechSynthesis"in window)){$("voiceStatus").textContent="Speech output unavailable.";return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastResponse);u.lang="en-SG";window.speechSynthesis.speak(u);$("voiceStatus").textContent="Speaking demo response…";u.onend=()=>$("voiceStatus").textContent="Ready when tapped"};
+
+$("voiceBtn").onclick = () => {
+  if (!guard()) return;
+
+  const SR =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SR) {
+    $("voiceStatus").textContent =
+      "Voice input is not supported in this browser. Please type instead.";
+    return;
+  }
+
+  try {
+    const recognition = new SR();
+
+    recognition.lang = "en-SG";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      $("voiceStatus").textContent = "JARVIS is listening...";
+    };
+
+    recognition.onresult = (event) => {
+      $("message").value = event.results[0][0].transcript;
+      $("voiceStatus").textContent = "Message captured!";
+    };
+
+    recognition.onerror = (event) => {
+      $("voiceStatus").textContent =
+        "Voice error: " + event.error +
+        ". You can type your message instead.";
+    };
+
+    recognition.onend = () => {
+      if ($("voiceStatus").textContent === "JARVIS is listening...") {
+        $("voiceStatus").textContent = "Ready when tapped.";
+      }
+    };
+
+    recognition.start();
+
+  } catch (error) {
+    $("voiceStatus").textContent =
+      "Could not start voice input. Please try again.";
+  }
+};
+
 function renderMemory(){const ul=$("memoryList");ul.replaceChildren();let items=[];try{items=JSON.parse(localStorage.getItem("jarvis_demo_notes")||"[]")}catch(e){}items.forEach((x,i)=>{const li=document.createElement("li");li.textContent=x;ul.append(li)})}
 $("saveMemoryBtn").onclick=()=>{if(!guard())return;const v=$("memoryInput").value.trim();if(!v)return;if(!confirm("Approve saving this note on this device in this browser?"))return;let items=[];try{items=JSON.parse(localStorage.getItem("jarvis_demo_notes")||"[]")}catch(e){}items.push(v);localStorage.setItem("jarvis_demo_notes",JSON.stringify(items));$("memoryInput").value="";renderMemory()};
 $("clearMemoryBtn").onclick=()=>{if(!confirm("Delete all JARVIS demo notes stored in this browser?"))return;localStorage.removeItem("jarvis_demo_notes");renderMemory()};
